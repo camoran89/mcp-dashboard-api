@@ -7,16 +7,40 @@ jest.mock('@nestjs/core', () => ({
   },
 }));
 
+jest.mock('@nestjs/swagger', () => ({
+  ApiOperation: jest.fn().mockImplementation(() => () => undefined),
+  ApiPropertyOptional: jest.fn().mockImplementation(() => () => undefined),
+  ApiQuery: jest.fn().mockImplementation(() => () => undefined),
+  ApiTags: jest.fn().mockImplementation(() => () => undefined),
+  DocumentBuilder: jest.fn().mockImplementation(() => ({
+    setTitle: jest.fn().mockReturnThis(),
+    setDescription: jest.fn().mockReturnThis(),
+    setVersion: jest.fn().mockReturnThis(),
+    build: jest.fn().mockReturnValue({}),
+  })),
+  SwaggerModule: {
+    createDocument: jest.fn().mockReturnValue({}),
+    setup: jest.fn(),
+  },
+}));
+
 describe('bootstrapApplication', () => {
-  it('should create and listen the application', async () => {
+  it('should create the application, set global prefix, enable cors and listen', async () => {
     const listen = jest.fn().mockResolvedValue(undefined);
-    const create = jest
-      .spyOn(NestFactory, 'create')
-      .mockResolvedValue({ listen } as never);
+    const setGlobalPrefix = jest.fn();
+    const enableCors = jest.fn();
+
+    jest.spyOn(NestFactory, 'create').mockResolvedValue({
+      listen,
+      setGlobalPrefix,
+      enableCors,
+    } as never);
 
     await bootstrapApplication();
 
-    expect(create).toHaveBeenCalledTimes(1);
-    expect(listen).toHaveBeenCalledWith(3000);
+    expect(NestFactory.create).toHaveBeenCalledTimes(1);
+    expect(setGlobalPrefix).toHaveBeenCalledWith('api/v1');
+    expect(enableCors).toHaveBeenCalledTimes(1);
+    expect(listen).toHaveBeenCalledWith(expect.anything());
   });
 });

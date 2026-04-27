@@ -10,6 +10,7 @@ export class DatabaseOptionsFactory implements TypeOrmOptionsFactory {
   ) {}
 
   createTypeOrmOptions(): TypeOrmModuleOptions {
+    const env = this.environmentConfigService.getEnvironment();
     return {
       type: 'postgres',
       host: this.environmentConfigService.getPostgresHost(),
@@ -17,11 +18,13 @@ export class DatabaseOptionsFactory implements TypeOrmOptionsFactory {
       username: this.environmentConfigService.getPostgresUser(),
       password: this.environmentConfigService.getPostgresPassword(),
       database: this.environmentConfigService.getPostgresDb(),
-      entities: [__dirname + '/../../**/*.entity{.ts,.js}'],
+      autoLoadEntities: true,
+      entities: [
+        __dirname + '/../../**/*.entity{.ts,.js}',
+        __dirname + '/../../**/*.typeorm-entity{.ts,.js}',
+      ],
       synchronize: false,
-      logging:
-        this.environmentConfigService.getEnvironment() ===
-        EnvironmentEnum.DEVELOP,
+      logging: env === EnvironmentEnum.DEVELOP,
     };
   }
 }
