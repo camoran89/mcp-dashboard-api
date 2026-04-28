@@ -6,7 +6,7 @@ export async function bootstrapApplication(): Promise<void> {
   const app = await NestFactory.create(AppModule, {
     logger: ['error'],
   });
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix('api/v1', { exclude: ['health'] });
   app.enableCors();
 
   const config = new DocumentBuilder()

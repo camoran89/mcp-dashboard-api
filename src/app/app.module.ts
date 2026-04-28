@@ -5,8 +5,10 @@ import { ValidationReportModule } from '../infrastructure/modules/validation-rep
 import { McpSessionModule } from '../infrastructure/modules/mcp-session.module';
 import { McpUserSessionModule } from '../infrastructure/modules/mcp-user-session.module';
 import { LiveUpdatesModule } from '../infrastructure/modules/live-updates.module';
+import { HealthController } from '../presentation/controllers/health.controller';
 
 @Module({
+  controllers: [HealthController],
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
