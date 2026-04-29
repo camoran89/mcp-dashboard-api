@@ -1,5 +1,5 @@
 export type TopStack = {
-  stack: string;
+  mcpName: string;
   usageCount: number;
   lastUsed: Date;
 };
