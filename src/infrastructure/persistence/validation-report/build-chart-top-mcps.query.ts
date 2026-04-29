@@ -1,4 +1,4 @@
-export function buildChartTopMcpsQuery(whereClauses: string[]): string {
+export function buildChartTopMcpsQuery(whereClauses: string[], limitParam: string): string {
   return `
     SELECT
       mcp_name AS "name",
@@ -7,6 +7,6 @@ export function buildChartTopMcpsQuery(whereClauses: string[]): string {
     WHERE ${whereClauses.join(' AND ')}
     GROUP BY mcp_name
     ORDER BY "usageCount" DESC
-    LIMIT 10
+    LIMIT ${limitParam}
   `;
 }

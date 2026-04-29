@@ -10,6 +10,7 @@ import { TopUser } from '@domain/validation-report/top-user.type';
 import { ReportsByUser } from '@domain/validation-report/reports-by-user.type';
 import { UserMcpActivity } from '@domain/validation-report/user-mcp-activity.type';
 import { UserActivityChart } from '@domain/validation-report/user-activity-chart.type';
+import { UserActivityChartParams } from '@domain/validation-report/user-activity-chart-params.type';
 import { ValidationReport } from '@domain/validation-report/validation-report.entity';
 import { createBaseQueryBuilder } from './create-base-query-builder.function';
 import { ValidationReportMapper } from './validation-report.mapper';
@@ -17,6 +18,7 @@ import { ValidationReportTypeOrmEntity } from './validation-report.typeorm-entit
 import { buildUserActivityQuery } from './build-user-activity.query';
 import { buildChartTopUsersQuery } from './build-chart-top-users.query';
 import { buildChartTopMcpsQuery } from './build-chart-top-mcps.query';
+import { buildChartTotalsQuery } from './build-chart-totals.query';
 import { buildChartUserMcpBreakdownQuery } from './build-chart-user-mcp-breakdown.query';
 import { FIND_STATS_QUERY } from './find-stats.query';
 import { FIND_TOP_STACKS_QUERY } from './find-top-stacks.query';
@@ -134,10 +136,10 @@ export class ValidationReportRepository implements IValidationReportRepository {
   }
 
   async findUserActivityChart(
-    params: Omit<PaginationParams, 'page' | 'limit'>,
+    params: UserActivityChartParams,
   ): Promise<UserActivityChart> {
     const whereClauses = ['1 = 1'];
-    const queryParams: Array<string | Date> = [];
+    const queryParams: Array<string | Date | number> = [];
 
     if (params.user) {
       queryParams.push(`%${params.user}%`);
@@ -160,10 +162,19 @@ export class ValidationReportRepository implements IValidationReportRepository {
       whereClauses.push(`timestamp <= $${queryParams.length}`);
     }
 
-    const [topUsers, topMcps, breakdownRows] = await Promise.all([
-      this.ormRepository.query(buildChartTopUsersQuery(whereClauses), queryParams),
-      this.ormRepository.query(buildChartTopMcpsQuery(whereClauses), queryParams),
+    const topUsersLimit = Math.max(1, Math.floor(params.topUsersLimit ?? 10));
+    const topMcpsLimit = Math.max(1, Math.floor(params.topMcpsLimit ?? 10));
+
+    const topUsersParams = [...queryParams, topUsersLimit];
+    const topUsersLimitParam = `$${topUsersParams.length}`;
+    const topMcpsParams = [...queryParams, topMcpsLimit];
+    const topMcpsLimitParam = `$${topMcpsParams.length}`;
+
+    const [topUsers, topMcps, breakdownRows, totalsRows] = await Promise.all([
+      this.ormRepository.query(buildChartTopUsersQuery(whereClauses, topUsersLimitParam), topUsersParams),
+      this.ormRepository.query(buildChartTopMcpsQuery(whereClauses, topMcpsLimitParam), topMcpsParams),
       this.ormRepository.query(buildChartUserMcpBreakdownQuery(whereClauses), queryParams),
+      this.ormRepository.query(buildChartTotalsQuery(whereClauses), queryParams),
     ]);
 
     const breakdownMap = new Map<string, { totalUsage: number; mcps: { mcpName: string; usageCount: number }[] }>();
@@ -181,7 +192,15 @@ export class ValidationReportRepository implements IValidationReportRepository {
       mcps: data.mcps,
     }));
 
-    return { topUsers, topMcps, userMcpBreakdown };
+    const totalsRow = (totalsRows as { totalUsers: number; totalMcps: number }[])[0] ?? { totalUsers: 0, totalMcps: 0 };
+
+    return {
+      topUsers,
+      topMcps,
+      userMcpBreakdown,
+      totalUsers: Number(totalsRow.totalUsers ?? 0),
+      totalMcps: Number(totalsRow.totalMcps ?? 0),
+    };
   }
 
   async findStats(): Promise<ReportStats> {

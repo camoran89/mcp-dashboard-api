@@ -5,4 +5,6 @@ export type UserActivityChart = {
   topUsers: UserActivityChartEntry[];
   topMcps: UserActivityChartEntry[];
   userMcpBreakdown: UserMcpBreakdown[];
+  totalUsers: number;
+  totalMcps: number;
 };

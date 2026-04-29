@@ -1,4 +1,4 @@
-export function buildChartTopUsersQuery(whereClauses: string[]): string {
+export function buildChartTopUsersQuery(whereClauses: string[], limitParam: string): string {
   return `
     SELECT
       user_name AS "name",
@@ -7,6 +7,6 @@ export function buildChartTopUsersQuery(whereClauses: string[]): string {
     WHERE ${whereClauses.join(' AND ')}
     GROUP BY user_name
     ORDER BY "usageCount" DESC
-    LIMIT 10
+    LIMIT ${limitParam}
   `;
 }

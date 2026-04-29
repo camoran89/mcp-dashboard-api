@@ -5,6 +5,7 @@ import { ReportStats } from './report-stats.type';
 import { TopStack } from './top-stack.type';
 import { TopUser } from './top-user.type';
 import { UserActivityChart } from './user-activity-chart.type';
+import { UserActivityChartParams } from './user-activity-chart-params.type';
 import { UserMcpActivity } from './user-mcp-activity.type';
 import { ValidationReport } from './validation-report.entity';
 
@@ -17,7 +18,7 @@ export interface IValidationReportRepository {
   findByStack(stack: string, params: PaginationParams): Promise<PaginatedResult<ValidationReport>>;
   findGroupedByUser(params: PaginationParams): Promise<PaginatedResult<ReportsByUser>>;
   findUserActivity(params: PaginationParams): Promise<PaginatedResult<UserMcpActivity>>;
-  findUserActivityChart(params: Omit<PaginationParams, 'page' | 'limit'>): Promise<UserActivityChart>;
+  findUserActivityChart(params: UserActivityChartParams): Promise<UserActivityChart>;
   findStats(): Promise<ReportStats>;
   findTopUsers(limit: number): Promise<TopUser[]>;
   findTopStacks(limit: number): Promise<TopStack[]>;

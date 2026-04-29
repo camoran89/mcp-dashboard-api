@@ -19,6 +19,7 @@ import { ValidationReport } from '@domain/validation-report/validation-report.en
 import { PaginationQueryDto } from '@presentation/dtos/pagination-query.dto';
 import { TopLimitQueryDto } from '@presentation/dtos/top-limit-query.dto';
 import { parseDate } from './parse-date.function';
+import { parseLimit } from './parse-limit.function';
 
 @ApiTags('Reports')
 @Controller('reports')
@@ -167,6 +168,8 @@ export class ValidationReportController {
   @ApiQuery({ name: 'mcpName', required: false, type: String })
   @ApiQuery({ name: 'startDate', required: false, type: String })
   @ApiQuery({ name: 'endDate', required: false, type: String })
+  @ApiQuery({ name: 'topUsersLimit', required: false, type: Number })
+  @ApiQuery({ name: 'topMcpsLimit', required: false, type: Number })
   getUserActivityChart(
     @Query() query: {
       user?: string;
@@ -174,6 +177,8 @@ export class ValidationReportController {
       mcpName?: string;
       startDate?: string;
       endDate?: string;
+      topUsersLimit?: string | number;
+      topMcpsLimit?: string | number;
     },
   ): Promise<UserActivityChart> {
     const startDate = parseDate(query.startDate, 'startDate');
@@ -183,12 +188,17 @@ export class ValidationReportController {
       throw new BadRequestException('startDate must be before or equal to endDate');
     }
 
+    const topUsersLimit = parseLimit(query.topUsersLimit, 'topUsersLimit');
+    const topMcpsLimit = parseLimit(query.topMcpsLimit, 'topMcpsLimit');
+
     return this.findUserActivityChart.execute({
       user: query.user,
       project: query.project,
       mcpName: query.mcpName,
       startDate,
       endDate,
+      topUsersLimit,
+      topMcpsLimit,
     });
   }
 

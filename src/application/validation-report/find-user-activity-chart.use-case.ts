@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { PaginationParams } from '@domain/shared/pagination-params.type';
 import { UserActivityChart } from '@domain/validation-report/user-activity-chart.type';
+import { UserActivityChartParams } from '@domain/validation-report/user-activity-chart-params.type';
 import { IValidationReportRepository } from '@domain/validation-report/i-validation-report-repository.interface';
 import { VALIDATION_REPORT_REPOSITORY_TOKEN } from '@domain/validation-report/validation-report-repository.token';
 
@@ -11,7 +11,7 @@ export class FindUserActivityChartUseCase {
     private readonly repository: IValidationReportRepository,
   ) {}
 
-  execute(params: Omit<PaginationParams, 'page' | 'limit'>): Promise<UserActivityChart> {
+  execute(params: UserActivityChartParams): Promise<UserActivityChart> {
     return this.repository.findUserActivityChart(params);
   }
 }
