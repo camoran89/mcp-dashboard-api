@@ -170,6 +170,17 @@ describe('ValidationReportRepository', () => {
       expect(mockOrm.query).toHaveBeenCalledWith(expect.any(String), [5]);
       expect(result).toBe(rows);
     });
+
+    it('should append date filters before the limit placeholder', async () => {
+      const rows = [{ userName: 'alice', reportCount: 5, lastReport: new Date() }];
+      const startDate = new Date('2026-01-01T00:00:00.000Z');
+      const endDate = new Date('2026-01-31T23:59:59.999Z');
+      mockOrm.query.mockResolvedValue(rows);
+
+      await repository.findTopUsers(5, { startDate, endDate });
+
+      expect(mockOrm.query).toHaveBeenCalledWith(expect.stringContaining('WHERE timestamp >= $1 AND timestamp <= $2'), [startDate, endDate, 5]);
+    });
   });
 
   describe('findTopStacks', () => {
@@ -181,6 +192,17 @@ describe('ValidationReportRepository', () => {
 
       expect(mockOrm.query).toHaveBeenCalledWith(expect.any(String), [10]);
       expect(result).toBe(rows);
+    });
+
+    it('should append date filters to the top stacks query', async () => {
+      const rows = [{ stack: 'nestjs', usageCount: 10, lastUsed: new Date() }];
+      const startDate = new Date('2026-01-01T00:00:00.000Z');
+      const endDate = new Date('2026-01-31T23:59:59.999Z');
+      mockOrm.query.mockResolvedValue(rows);
+
+      await repository.findTopStacks(10, { startDate, endDate });
+
+      expect(mockOrm.query).toHaveBeenCalledWith(expect.stringContaining('mcp_name IS NOT NULL AND timestamp >= $1 AND timestamp <= $2'), [startDate, endDate, 10]);
     });
   });
 

@@ -205,15 +205,41 @@ export class ValidationReportController {
   @Get('top-users')
   @ApiOperation({ summary: 'Get top users by report count' })
   @ApiQuery({ name: 'limit', required: false, type: Number })
-  getTopUsers(@Query() query: TopLimitQueryDto): Promise<TopUser[]> {
-    return this.findTopUsers.execute(Number(query.limit ?? 10));
+  @ApiQuery({ name: 'startDate', required: false, type: String })
+  @ApiQuery({ name: 'endDate', required: false, type: String })
+  getTopUsers(@Query() query: TopLimitQueryDto & { startDate?: string; endDate?: string }): Promise<TopUser[]> {
+    const startDate = parseDate(query.startDate, 'startDate');
+    const endDate = parseDate(query.endDate, 'endDate');
+
+    if (startDate && endDate && startDate > endDate) {
+      throw new BadRequestException('startDate must be before or equal to endDate');
+    }
+
+    return this.findTopUsers.execute({
+      limit: Number(query.limit ?? 10),
+      startDate,
+      endDate,
+    });
   }
 
   @Get('top-stacks')
   @ApiOperation({ summary: 'Get top stacks by report count' })
   @ApiQuery({ name: 'limit', required: false, type: Number })
-  getTopStacks(@Query() query: TopLimitQueryDto): Promise<TopStack[]> {
-    return this.findTopStacks.execute(Number(query.limit ?? 10));
+  @ApiQuery({ name: 'startDate', required: false, type: String })
+  @ApiQuery({ name: 'endDate', required: false, type: String })
+  getTopStacks(@Query() query: TopLimitQueryDto & { startDate?: string; endDate?: string }): Promise<TopStack[]> {
+    const startDate = parseDate(query.startDate, 'startDate');
+    const endDate = parseDate(query.endDate, 'endDate');
+
+    if (startDate && endDate && startDate > endDate) {
+      throw new BadRequestException('startDate must be before or equal to endDate');
+    }
+
+    return this.findTopStacks.execute({
+      limit: Number(query.limit ?? 10),
+      startDate,
+      endDate,
+    });
   }
 
   @Get(':id')

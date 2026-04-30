@@ -124,19 +124,47 @@ describe('ValidationReportController', () => {
   describe('getTopUsers', () => {
     it('should call findTopUsers with default limit 10', async () => {
       await controller.getTopUsers({});
-      expect(mockFindTopUsers.execute).toHaveBeenCalledWith(10);
+      expect(mockFindTopUsers.execute).toHaveBeenCalledWith({ limit: 10, startDate: undefined, endDate: undefined });
     });
 
     it('should call findTopUsers with custom limit', async () => {
       await controller.getTopUsers({ limit: 5 });
-      expect(mockFindTopUsers.execute).toHaveBeenCalledWith(5);
+      expect(mockFindTopUsers.execute).toHaveBeenCalledWith({ limit: 5, startDate: undefined, endDate: undefined });
+    });
+
+    it('should pass date filters to top users use case', async () => {
+      await controller.getTopUsers({
+        limit: 7,
+        startDate: '2026-01-01T00:00:00.000Z',
+        endDate: '2026-01-31T23:59:59.999Z',
+      });
+
+      expect(mockFindTopUsers.execute).toHaveBeenCalledWith({
+        limit: 7,
+        startDate: new Date('2026-01-01T00:00:00.000Z'),
+        endDate: new Date('2026-01-31T23:59:59.999Z'),
+      });
     });
   });
 
   describe('getTopStacks', () => {
     it('should call findTopStacks with default limit 10', async () => {
       await controller.getTopStacks({});
-      expect(mockFindTopStacks.execute).toHaveBeenCalledWith(10);
+      expect(mockFindTopStacks.execute).toHaveBeenCalledWith({ limit: 10, startDate: undefined, endDate: undefined });
+    });
+
+    it('should pass date filters to top stacks use case', async () => {
+      await controller.getTopStacks({
+        limit: 3,
+        startDate: '2026-01-01T00:00:00.000Z',
+        endDate: '2026-01-31T23:59:59.999Z',
+      });
+
+      expect(mockFindTopStacks.execute).toHaveBeenCalledWith({
+        limit: 3,
+        startDate: new Date('2026-01-01T00:00:00.000Z'),
+        endDate: new Date('2026-01-31T23:59:59.999Z'),
+      });
     });
   });
 

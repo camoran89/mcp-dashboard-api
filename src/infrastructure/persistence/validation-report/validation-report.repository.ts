@@ -21,8 +21,8 @@ import { buildChartTopMcpsQuery } from './build-chart-top-mcps.query';
 import { buildChartTotalsQuery } from './build-chart-totals.query';
 import { buildChartUserMcpBreakdownQuery } from './build-chart-user-mcp-breakdown.query';
 import { FIND_STATS_QUERY } from './find-stats.query';
-import { FIND_TOP_STACKS_QUERY } from './find-top-stacks.query';
-import { FIND_TOP_USERS_QUERY } from './find-top-users.query';
+import { buildFindTopStacksQuery } from './find-top-stacks.query';
+import { buildFindTopUsersQuery } from './find-top-users.query';
 
 @Injectable()
 export class ValidationReportRepository implements IValidationReportRepository {
@@ -209,13 +209,41 @@ export class ValidationReportRepository implements IValidationReportRepository {
     return row;
   }
 
-  async findTopUsers(limit: number): Promise<TopUser[]> {
-    const rows = await this.ormRepository.query(FIND_TOP_USERS_QUERY, [limit]);
+  async findTopUsers(limit: number, params: Partial<Pick<PaginationParams, 'startDate' | 'endDate'>> = {}): Promise<TopUser[]> {
+    const queryParams: Array<Date | number> = [];
+    const conditions: string[] = [];
+
+    if (params.startDate) {
+      queryParams.push(params.startDate);
+      conditions.push(`timestamp >= $${queryParams.length}`);
+    }
+
+    if (params.endDate) {
+      queryParams.push(params.endDate);
+      conditions.push(`timestamp <= $${queryParams.length}`);
+    }
+
+    queryParams.push(limit);
+    const rows = await this.ormRepository.query(buildFindTopUsersQuery(conditions, `$${queryParams.length}`), queryParams);
     return rows as TopUser[];
   }
 
-  async findTopStacks(limit: number): Promise<TopStack[]> {
-    const rows = await this.ormRepository.query(FIND_TOP_STACKS_QUERY, [limit]);
+  async findTopStacks(limit: number, params: Partial<Pick<PaginationParams, 'startDate' | 'endDate'>> = {}): Promise<TopStack[]> {
+    const queryParams: Array<Date | number> = [];
+    const conditions: string[] = [];
+
+    if (params.startDate) {
+      queryParams.push(params.startDate);
+      conditions.push(`timestamp >= $${queryParams.length}`);
+    }
+
+    if (params.endDate) {
+      queryParams.push(params.endDate);
+      conditions.push(`timestamp <= $${queryParams.length}`);
+    }
+
+    queryParams.push(limit);
+    const rows = await this.ormRepository.query(buildFindTopStacksQuery(conditions, `$${queryParams.length}`), queryParams);
     return rows as TopStack[];
   }
 

@@ -20,6 +20,6 @@ export interface IValidationReportRepository {
   findUserActivity(params: PaginationParams): Promise<PaginatedResult<UserMcpActivity>>;
   findUserActivityChart(params: UserActivityChartParams): Promise<UserActivityChart>;
   findStats(): Promise<ReportStats>;
-  findTopUsers(limit: number): Promise<TopUser[]>;
-  findTopStacks(limit: number): Promise<TopStack[]>;
+  findTopUsers(limit: number, params?: Partial<Pick<PaginationParams, 'startDate' | 'endDate'>>): Promise<TopUser[]>;
+  findTopStacks(limit: number, params?: Partial<Pick<PaginationParams, 'startDate' | 'endDate'>>): Promise<TopStack[]>;
 }

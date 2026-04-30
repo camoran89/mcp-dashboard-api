@@ -3,15 +3,16 @@ import { IValidationReportRepository } from '@domain/validation-report/i-validat
 import { VALIDATION_REPORT_REPOSITORY_TOKEN } from '@domain/validation-report/validation-report-repository.token';
 import { TopUser } from '@domain/validation-report/top-user.type';
 import { IUseCase } from '@shared/domain/interfaces/i-use-case.interface';
+import { FindTopUsersParams } from './find-top-users-params.type';
 
 @Injectable()
-export class FindTopUsersUseCase implements IUseCase<number, TopUser[]> {
+export class FindTopUsersUseCase implements IUseCase<FindTopUsersParams, TopUser[]> {
   constructor(
     @Inject(VALIDATION_REPORT_REPOSITORY_TOKEN)
     private readonly repository: IValidationReportRepository,
   ) {}
 
-  execute(limit: number): Promise<TopUser[]> {
-    return this.repository.findTopUsers(limit);
+  execute(params: FindTopUsersParams): Promise<TopUser[]> {
+    return this.repository.findTopUsers(params.limit, params);
   }
 }
